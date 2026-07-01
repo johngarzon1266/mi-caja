@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#6d28d9">
+<title>Mi Caja</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Mi Caja","short_name":"Mi Caja","start_url":".","display":"standalone","background_color":"%236d28d9","theme_color":"%236d28d9","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%236d28d9%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22%3E%24%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<style>
+  :root{
+    --bg:#0f0a1e; --card:#1a1230; --card2:#221640;
+    --grad:linear-gradient(135deg,#7c3aed 0%,#ec4899 100%);
+    --grad-soft:linear-gradient(135deg,#7c3aed33 0%,#ec489933 100%);
+    --txt:#f5f3ff; --muted:#a89dc9; --line:#2e2150;
+    --green:#34d399; --red:#fb7185; --amber:#fbbf24; --blue:#60a5fa;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--txt); padding-bottom:90px; min-height:100vh;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  header h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  header h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .pill{font-size:12px;color:var(--muted);background:var(--card);padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+
+  .hero{background:var(--grad);border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px #7c3aed44}
+  .hero .lbl{font-size:13px;opacity:.85;font-weight:600}
+  .hero .big{font-size:34px;font-weight:800;margin:4px 0 12px;letter-spacing:-1px}
+  .hero .row{display:flex;gap:10px}
+  .hero .mini{flex:1;background:#ffffff22;border-radius:14px;padding:10px 12px}
+  .hero .mini .t{font-size:11px;opacity:.85}
+  .hero .mini .v{font-size:15px;font-weight:700;margin-top:2px}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .stat .t{font-size:12px;color:var(--muted);font-weight:600}
+  .stat .v{font-size:19px;font-weight:800;margin-top:4px}
+  .stat.full{grid-column:1/-1}
+
+  .section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .section h2{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .section h2 .ic{font-size:18px}
+
+  .item{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:none}
+  .item .l{display:flex;flex-direction:column;gap:2px}
+  .item .l .a{font-weight:600;font-size:14px}
+  .item .l .b{font-size:11px;color:var(--muted)}
+  .item .amt{font-weight:800;font-size:15px}
+  .amt.in{color:var(--green)} .amt.out{color:var(--red)} .amt.card{color:var(--blue)}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
+
+  .bar{height:9px;background:var(--card2);border-radius:999px;overflow:hidden;margin-top:8px}
+  .bar > i{display:block;height:100%;border-radius:999px;background:var(--grad)}
+  .bar.warn > i{background:linear-gradient(135deg,#fbbf24,#fb7185)}
+  .bar.ok > i{background:linear-gradient(135deg,#34d399,#60a5fa)}
+
+  .mant{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;background:var(--card2)}
+  .mant .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .mant .top .name{font-weight:700;font-size:14px}
+  .mant .top .km{font-size:11px;color:var(--muted)}
+  .mant .alert{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .alert.due{background:#fb71851f;color:var(--red)}
+  .alert.soon{background:#fbbf241f;color:var(--amber)}
+  .alert.good{background:#34d3991f;color:var(--green)}
+  .mant .meta{font-size:11px;color:var(--muted);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+  .mant .acts{display:flex;gap:8px;margin-top:11px}
+
+  button{font-family:inherit;cursor:pointer;border:none}
+  .btn{background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:12px;border-radius:14px;width:100%}
+  .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .btn.sm{padding:8px 12px;font-size:12px;width:auto;border-radius:10px}
+  .btn.danger{background:#fb71851f;color:var(--red);border:1px solid #fb718533}
+
+  .quick{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:488px;display:flex;gap:8px;z-index:40}
+  .quick button{flex:1;padding:15px 0;border-radius:16px;font-weight:800;font-size:14px;color:#fff;box-shadow:0 8px 24px #00000055}
+  .qi{background:linear-gradient(135deg,#10b981,#34d399)}
+  .qg{background:linear-gradient(135deg,#ef4444,#fb7185)}
+  .qt{background:linear-gradient(135deg,#3b82f6,#60a5fa)}
+
+  .tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
+  .tabs button{white-space:nowrap;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--line)}
+  .tabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+
+  .modal{position:fixed;inset:0;background:#000000aa;display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .modal.show{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 18px;max-height:90vh;overflow-y:auto}
+  .sheet h3{font-size:18px;font-weight:800;margin-bottom:16px}
+  label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 5px}
+  input,select{width:100%;padding:13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:15px;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:#7c3aed}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal-acts{display:flex;gap:10px;margin-top:18px}
+  .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .seg{display:flex;gap:6px;margin-bottom:6px}
+  .seg button{flex:1;padding:10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:13px}
+  .seg button.on{background:var(--grad);color:#fff;border-color:transparent}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mi <span>Caja</span></h1>
+    <div class="pill" id="mesPill">—</div>
+  </header>
+
+  <div class="hero">
+    <div class="lbl">Balance del mes (carro)</div>
+    <div class="big" id="heroBalance">$0</div>
+    <div class="row">
+      <div class="mini"><div class="t">Ingresos</div><div class="v" id="heroIn">$0</div></div>
+      <div class="mini"><div class="t">Gastos</div><div class="v" id="heroOut">$0</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="inicio" class="on">Inicio</button>
+    <button data-tab="tarjeta">Tarjeta</button>
+    <button data-tab="mant">Mantenimiento</button>
+    <button data-tab="arqueo">Arqueo</button>
+    <button data-tab="ajustes">Ajustes</button>
+  </div>
+
+  <!-- INICIO -->
+  <div class="view" id="v-inicio">
+    <div class="cards">
+      <div class="stat"><div class="t">Rendimiento</div><div class="v" id="sRend">—</div></div>
+      <div class="stat"><div class="t">Costo x km</div><div class="v" id="sCpk">—</div></div>
+    </div>
+    <div class="section">
+      <h2><span class="ic">📋</span> Movimientos</h2>
+      <div id="lista"></div>
+    </div>
+  </div>
+
+  <!-- TARJETA -->
+  <div class="view" id="v-tarjeta" style="display:none">
+    <div class="section">
+      <h2><span class="ic">💳</span> Tarjeta de crédito</h2>
+      <div class="stat full" style="margin-bottom:12px">
+        <div class="t">Deuda actual</div>
+        <div class="v" id="tDeuda">$0</div>
+        <div class="bar" id="tBar"><i style="width:0%"></i></div>
+        <div class="hint" id="tHint">Cupo: $0</div>
+      </div>
+      <div id="tLista"></div>
+    </div>
+  </div>
+
+  <!-- MANTENIMIENTO -->
+  <div class="view" id="v-mant" style="display:none">
+    <div class="section">
+      <h2><span class="ic">🚗</span> Odómetro</h2>
+      <div class="stat full">
+        <div class="t">Kilometraje estimado hoy</div>
+        <div class="v" id="kmHoy">0 km</div>
+        <div class="hint" id="kmHint"></div>
+      </div>
+      <div class="acts" style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn ghost sm" onclick="openOdo()">Ajustar odómetro real</button>
+        <button class="btn ghost sm" onclick="openProm()">Editar promedio</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="ic">🔧</span> Mantenimientos</h2>
+      <div id="mantLista"></div>
+      <button class="btn ghost sm" style="margin-top:6px" onclick="openMant()">+ Agregar mantenimiento</button>
+    </div>
+
+    <div class="section">
+      <h2><span class="ic">🗒️</span> Historial de servicios</h2>
+      <div id="histLista"></div>
+    </div>
+  </div>
+
+  <!-- ARQUEO -->
+  <div class="view" id="v-arqueo" style="display:none">
+    <div class="section">
+      <h2><span class="ic">⚖️</span> Arqueo del mes</h2>
+      <div id="arqueo"></div>
+    </div>
+  </div>
+
+  <!-- AJUSTES -->
+  <div class="view" id="v-ajustes" style="display:none">
+    <div class="section">
+      <h2><span class="ic">⚙️</span> Ajustes</h2>
+      <label>Cupo de la tarjeta</label>
+      <input type="number" id="setCupo" placeholder="3000000">
+      <label>Alertar tarjeta al llegar a (%)</label>
+      <input type="number" id="setAlert" placeholder="70">
+      <button class="btn" style="margin-top:14px" onclick="saveAjustes()">Guardar ajustes</button>
+    </div>
+    <div class="section">
+      <h2><span class="ic">💾</span> Copia de seguridad</h2>
+      <div class="hint" style="margin-bottom:10px">Guarda un respaldo de todos tus datos. Si cambias de celular o se borra la app, lo restauras aquí.</div>
+      <button class="btn ghost" style="margin-bottom:8px" onclick="exportData()">Exportar respaldo (JSON)</button>
+      <button class="btn ghost" onclick="document.getElementById('imp').click()">Importar respaldo</button>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+    <div class="section">
+      <button class="btn danger" onclick="resetAll()">Borrar todos los datos</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK BAR -->
+<div class="quick" id="quickBar">
+  <button class="qi" onclick="openMov('ingreso')">+ Ingreso</button>
+  <button class="qg" onclick="openMov('gasto')">− Gasto</button>
+  <button class="qt" onclick="openMov('tarjeta')">💳 Tarjeta</button>
+</div>
+
+<!-- MODAL MOVIMIENTO -->
+<div class="modal" id="mMov">
+  <div class="sheet">
+    <h3 id="movTitle">Nuevo movimiento</h3>
+    <div id="catWrap">
+      <label>Categoría</label>
+      <select id="movCat"></select>
+    </div>
+    <label>Valor (COP)</label>
+    <input type="number" id="movVal" inputmode="numeric" placeholder="0">
+    <div id="gasWrap" style="display:none">
+      <div class="grid2">
+        <div><label>Galones tanqueados</label><input type="number" id="movGal" step="0.01" placeholder="0"></div>
+        <div><label>Km recorridos</label><input type="number" id="movKm" placeholder="0"></div>
+      </div>
+      <div class="hint">Esto calcula tu rendimiento (km/galón) y el costo por km.</div>
+    </div>
+    <label>Nota (opcional)</label>
+    <input type="text" id="movNota" placeholder="Ej: peaje, lavado...">
+    <label>Fecha</label>
+    <input type="date" id="movFecha">
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="closeModal('mMov')">Cancelar</button>
+      <button class="btn" onclick="saveMov()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MANTENIMIENTO -->
+<div class="modal" id="mMant">
+  <div class="sheet">
+    <h3 id="mantTitle">Agregar mantenimiento</h3>
+    <label>Nombre</label>
+    <input type="text" id="mtNombre" placeholder="Ej: Alineación y balanceo">
+    <div class="grid2">
+      <div><label>Cada cuántos km</label><input type="number" id="mtIntervalo" placeholder="10000"></div>
+      <div><label>Km del último servicio</label><input type="number" id="mtUltimoKm" placeholder="0"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Fecha último servicio</label><input type="date" id="mtFecha"></div>
+      <div><label>Costo último (COP)</label><input type="number" id="mtCosto" placeholder="0"></div>
+    </div>
+    <label>Nota (opcional)</label>
+    <input type="text" id="mtNota" placeholder="Ej: marca de llantas, taller...">
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="closeModal('mMant')">Cancelar</button>
+      <button class="btn" onclick="saveMant()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ODOMETRO -->
+<div class="modal" id="mOdo">
+  <div class="sheet">
+    <h3>Ajustar odómetro real</h3>
+    <div class="hint" style="margin-bottom:6px">Mira el tablero del carro y escribe el kilometraje exacto de hoy. La app seguirá sumando sola desde ahí.</div>
+    <label>Kilometraje real hoy</label>
+    <input type="number" id="odoKm" placeholder="Ej: 125000">
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="closeModal('mOdo')">Cancelar</button>
+      <button class="btn" onclick="saveOdo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROMEDIO -->
+<div class="modal" id="mProm">
+  <div class="sheet">
+    <h3>Editar promedio de manejo</h3>
+    <div class="grid2">
+      <div><label>Km por día</label><input type="number" id="promKm" placeholder="160"></div>
+      <div><label>Días al mes</label><input type="number" id="promDias" placeholder="22"></div>
+    </div>
+    <div class="hint" id="promHint"></div>
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="closeModal('mProm')">Cancelar</button>
+      <button class="btn" onclick="saveProm()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REGISTRAR SERVICIO -->
+<div class="modal" id="mServ">
+  <div class="sheet">
+    <h3 id="servTitle">Registrar servicio</h3>
+    <div class="hint" style="margin-bottom:6px" id="servSub"></div>
+    <div class="grid2">
+      <div><label>Km de hoy</label><input type="number" id="servKm"></div>
+      <div><label>Costo (COP)</label><input type="number" id="servCosto" placeholder="0"></div>
+    </div>
+    <label>Nota</label>
+    <input type="text" id="servNota" placeholder="Ej: taller, observaciones...">
+    <label><input type="checkbox" id="servGasto" checked style="width:auto;margin-right:6px">Registrar también como gasto del carro</label>
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="closeModal('mServ')">Cancelar</button>
+      <button class="btn" onclick="saveServ()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- DATOS ---------- */
+const KEY='miCajaData_v2';
+const CATS={
+  ingreso:['Carrera Uber','Efectivo','Otro ingreso'],
+  gasto:['Gasolina','Peaje','Lavado','Parqueadero','Comida','Mantenimiento','Personal','Otro gasto'],
+  tarjeta:['Compra tarjeta','Pago a tarjeta']
+};
+let D=load();
+
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}
+  return {
+    movs:[],
+    cupo:3000000, alertPct:70,
+    odo:{kmBase:0, fechaBase:hoyISO(), kmDia:160, diasMes:22},
+    mants:[
+      {id:uid(),nombre:'Alineación y balanceo',intervalo:10000,ultimoKm:0,fecha:'',costo:0,nota:''},
+      {id:uid(),nombre:'Cambio de llantas',intervalo:45000,ultimoKm:0,fecha:'',costo:0,nota:''}
+    ],
+    hist:[]
+  };
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(D));render();}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function hoyISO(){return new Date().toISOString().slice(0,10)}
+function fmt(n){return '$'+Math.round(n||0).toLocaleString('es-CO')}
+function fmtKm(n){return Math.round(n||0).toLocaleString('es-CO')+' km'}
+function mesActual(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function esEsteMes(f){return (f||'').slice(0,7)===mesActual()}
+
+/* ---------- ODOMETRO AUTOMATICO ---------- */
+function kmEstimado(){
+  const o=D.odo;
+  const kmCalDia=(o.kmDia*o.diasMes)/30.44; // km por día calendario
+  const dias=Math.max(0,(new Date()-new Date(o.fechaBase))/86400000);
+  return o.kmBase + kmCalDia*dias;
+}
+
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+    document.getElementById('v-'+b.dataset.tab).style.display='block';
+    document.getElementById('quickBar').style.display = (b.dataset.tab==='inicio'||b.dataset.tab==='tarjeta')?'flex':'none';
+  };
+});
+
+/* ---------- MODAL MOVIMIENTO ---------- */
+let movTipo='ingreso';
+function openMov(tipo){
+  movTipo=tipo;
+  document.getElementById('movTitle').textContent={ingreso:'Nuevo ingreso',gasto:'Nuevo gasto',tarjeta:'Movimiento tarjeta'}[tipo];
+  const sel=document.getElementById('movCat');
+  sel.innerHTML=CATS[tipo].map(c=>`<option>${c}</option>`).join('');
+  sel.onchange=toggleGas; toggleGas();
+  document.getElementById('movVal').value='';
+  document.getElementById('movGal').value='';
+  document.getElementById('movKm').value='';
+  document.getElementById('movNota').value='';
+  document.getElementById('movFecha').value=hoyISO();
+  show('mMov');
+}
+function toggleGas(){
+  const isGas=movTipo==='gasto'&&document.getElementById('movCat').value==='Gasolina';
+  document.getElementById('gasWrap').style.display=isGas?'block':'none';
+}
+function saveMov(){
+  const val=parseFloat(document.getElementById('movVal').value);
+  if(!val||val<=0){alert('Escribe un valor válido');return;}
+  const m={id:uid(),tipo:movTipo,cat:document.getElementById('movCat').value,
+    val:val,nota:document.getElementById('movNota').value,fecha:document.getElementById('movFecha').value};
+  if(movTipo==='gasto'&&m.cat==='Gasolina'){
+    m.gal=parseFloat(document.getElementById('movGal').value)||0;
+    m.km=parseFloat(document.getElementById('movKm').value)||0;
+  }
+  D.movs.unshift(m); closeModal('mMov'); save();
+}
+
+/* ---------- MANTENIMIENTO ---------- */
+let editMantId=null;
+function openMant(id){
+  editMantId=id||null;
+  const m=id?D.mants.find(x=>x.id===id):null;
+  document.getElementById('mantTitle').textContent=m?'Editar mantenimiento':'Agregar mantenimiento';
+  document.getElementById('mtNombre').value=m?m.nombre:'';
+  document.getElementById('mtIntervalo').value=m?m.intervalo:'';
+  document.getElementById('mtUltimoKm').value=m?m.ultimoKm:Math.round(kmEstimado());
+  document.getElementById('mtFecha').value=m?m.fecha:hoyISO();
+  document.getElementById('mtCosto').value=m?m.costo:'';
+  document.getElementById('mtNota').value=m?m.nota:'';
+  show('mMant');
+}
+function saveMant(){
+  const nombre=document.getElementById('mtNombre').value.trim();
+  if(!nombre){alert('Ponle un nombre');return;}
+  const obj={
+    nombre, intervalo:parseFloat(document.getElementById('mtIntervalo').value)||10000,
+    ultimoKm:parseFloat(document.getElementById('mtUltimoKm').value)||0,
+    fecha:document.getElementById('mtFecha').value,
+    costo:parseFloat(document.getElementById('mtCosto').value)||0,
+    nota:document.getElementById('mtNota').value
+  };
+  if(editMantId){Object.assign(D.mants.find(x=>x.id===editMantId),obj);}
+  else{obj.id=uid();D.mants.push(obj);}
+  closeModal('mMant'); save();
+}
+function delMant(id){if(confirm('¿Borrar este mantenimiento?')){D.mants=D.mants.filter(x=>x.id!==id);save();}}
+
+/* registrar servicio realizado */
+let servId=null;
+function openServ(id){
+  servId=id; const m=D.mants.find(x=>x.id===id);
+  document.getElementById('servTitle').textContent='Servicio: '+m.nombre;
+  document.getElementById('servSub').textContent='Esto reinicia el contador de este mantenimiento desde el km de hoy.';
+  document.getElementById('servKm').value=Math.round(kmEstimado());
+  document.getElementById('servCosto').value='';
+  document.getElementById('servNota').value='';
+  document.getElementById('servGasto').checked=true;
+  show('mServ');
+}
+function saveServ(){
+  const m=D.mants.find(x=>x.id===servId);
+  const km=parseFloat(document.getElementById('servKm').value)||Math.round(kmEstimado());
+  const costo=parseFloat(document.getElementById('servCosto').value)||0;
+  const nota=document.getElementById('servNota').value;
+  m.ultimoKm=km; m.fecha=hoyISO(); m.costo=costo; if(nota)m.nota=nota;
+  D.hist.unshift({id:uid(),nombre:m.nombre,km,costo,fecha:hoyISO(),nota});
+  if(document.getElementById('servGasto').checked&&costo>0){
+    D.movs.unshift({id:uid(),tipo:'gasto',cat:'Mantenimiento',val:costo,nota:m.nombre,fecha:hoyISO()});
+  }
+  closeModal('mServ'); save();
+}
+
+/* ---------- ODOMETRO / PROMEDIO ---------- */
+function openOdo(){document.getElementById('odoKm').value=Math.round(kmEstimado());show('mOdo');}
+function saveOdo(){
+  const km=parseFloat(document.getElementById('odoKm').value);
+  if(!km&&km!==0){alert('Escribe el kilometraje');return;}
+  D.odo.kmBase=km; D.odo.fechaBase=hoyISO(); closeModal('mOdo'); save();
+}
+function openProm(){
+  document.getElementById('promKm').value=D.odo.kmDia;
+  document.getElementById('promDias').value=D.odo.diasMes;
+  document.getElementById('promHint').textContent='Hoy: '+(D.odo.kmDia*D.odo.diasMes).toLocaleString('es-CO')+' km/mes';
+  show('mProm');
+}
+function saveProm(){
+  D.odo.kmBase=kmEstimado(); D.odo.fechaBase=hoyISO();
+  D.odo.kmDia=parseFloat(document.getElementById('promKm').value)||160;
+  D.odo.diasMes=parseFloat(document.getElementById('promDias').value)||22;
+  closeModal('mProm'); save();
+}
+
+/* ---------- AJUSTES ---------- */
+function saveAjustes(){
+  D.cupo=parseFloat(document.getElementById('setCupo').value)||D.cupo;
+  D.alertPct=parseFloat(document.getElementById('setAlert').value)||D.alertPct;
+  alert('Ajustes guardados'); save();
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='mi-caja-respaldo-'+hoyISO()+'.json';a.click();
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{D=JSON.parse(r.result);save();alert('Respaldo restaurado');}catch(x){alert('Archivo no válido');}};
+  r.readAsText(f);
+}
+function resetAll(){if(confirm('¿Borrar TODO? Esto no se puede deshacer.')){localStorage.removeItem(KEY);D=load();save();}}
+
+/* ---------- MODAL HELPERS ---------- */
+function show(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+
+/* ---------- RENDER ---------- */
+function render(){
+  const mesMovs=D.movs.filter(m=>esEsteMes(m.fecha));
+  const ingMes=mesMovs.filter(m=>m.tipo==='ingreso').reduce((s,m)=>s+m.val,0);
+  const gasMes=mesMovs.filter(m=>m.tipo==='gasto').reduce((s,m)=>s+m.val,0);
+  document.getElementById('mesPill').textContent=new Date().toLocaleDateString('es-CO',{month:'long',year:'numeric'});
+  document.getElementById('heroBalance').textContent=fmt(ingMes-gasMes);
+  document.getElementById('heroIn').textContent=fmt(ingMes);
+  document.getElementById('heroOut').textContent=fmt(gasMes);
+
+  // rendimiento
+  const gas=D.movs.filter(m=>m.cat==='Gasolina'&&m.gal>0&&m.km>0);
+  if(gas.length){
+    const tg=gas.reduce((s,m)=>s+m.gal,0), tk=gas.reduce((s,m)=>s+m.km,0), tv=gas.reduce((s,m)=>s+m.val,0);
+    document.getElementById('sRend').textContent=(tk/tg).toFixed(1)+' km/gal';
+    document.getElementById('sCpk').textContent=fmt(tv/tk)+'/km';
+  }else{document.getElementById('sRend').textContent='—';document.getElementById('sCpk').textContent='—';}
+
+  // lista movimientos
+  const L=document.getElementById('lista');
+  const noTarj=D.movs.filter(m=>m.tipo!=='tarjeta');
+  L.innerHTML=noTarj.length?noTarj.slice(0,40).map(m=>{
+    const cls=m.tipo==='ingreso'?'in':'out',sg=m.tipo==='ingreso'?'+':'−';
+    return `<div class="item"><div class="l"><span class="a">${m.cat}</span>
+      <span class="b">${m.fecha}${m.nota?' · '+m.nota:''}</span></div>
+      <span class="amt ${cls}" onclick="if(confirm('¿Borrar este movimiento?')){borrarMov('${m.id}')}">${sg}${fmt(m.val).slice(1)}</span></div>`;
+  }).join(''):'<div class="empty">Aún no hay movimientos. Usa los botones de abajo.</div>';
+
+  // tarjeta
+  const tMovs=D.movs.filter(m=>m.tipo==='tarjeta');
+  let deuda=0; tMovs.forEach(m=>{deuda += m.cat==='Pago a tarjeta'? -m.val : m.val;});
+  deuda=Math.max(0,deuda);
+  document.getElementById('tDeuda').textContent=fmt(deuda);
+  const pct=D.cupo?Math.min(100,deuda/D.cupo*100):0;
+  const bar=document.getElementById('tBar');bar.querySelector('i').style.width=pct+'%';
+  bar.className='bar'+(pct>=D.alertPct?' warn':' ok');
+  document.getElementById('tHint').textContent='Cupo: '+fmt(D.cupo)+' · usado '+pct.toFixed(0)+'%'+(pct>=D.alertPct?' ⚠️':'');
+  const TL=document.getElementById('tLista');
+  TL.innerHTML=tMovs.length?tMovs.slice(0,40).map(m=>{
+    const pago=m.cat==='Pago a tarjeta';
+    return `<div class="item"><div class="l"><span class="a">${m.cat}</span>
+      <span class="b">${m.fecha}${m.nota?' · '+m.nota:''}</span></div>
+      <span class="amt ${pago?'in':'card'}" onclick="if(confirm('¿Borrar?')){borrarMov('${m.id}')}">${pago?'−':'+'}${fmt(m.val).slice(1)}</span></div>`;
+  }).join(''):'<div class="empty">Sin movimientos de tarjeta.</div>';
+
+  // odometro
+  const km=kmEstimado();
+  document.getElementById('kmHoy').textContent=fmtKm(km);
+  document.getElementById('kmHint').textContent='Promedio: '+D.odo.kmDia+' km/día × '+D.odo.diasMes+' días = '+(D.odo.kmDia*D.odo.diasMes).toLocaleString('es-CO')+' km/mes. Ajusta cuando cambie.';
+
+  // mantenimientos
+  const ML=document.getElementById('mantLista');
+  ML.innerHTML=D.mants.map(m=>{
+    const recorrido=Math.max(0,km-m.ultimoKm);
+    const restante=m.intervalo-recorrido;
+    const pct=Math.min(100,recorrido/m.intervalo*100);
+    let cls='good',txt='OK',barc='ok';
+    if(restante<=0){cls='due';txt='¡Toca ya!';barc='warn';}
+    else if(restante<=m.intervalo*0.15){cls='soon';txt='Pronto';barc='warn';}
+    return `<div class="mant">
+      <div class="top">
+        <div><div class="name">${m.nombre}</div>
+        <div class="km">Cada ${m.intervalo.toLocaleString('es-CO')} km</div></div>
+        <span class="alert ${cls}">${txt}</span>
+      </div>
+      <div class="bar ${barc}"><i style="width:${pct}%"></i></div>
+      <div class="meta">
+        <span>Recorrido: ${Math.round(recorrido).toLocaleString('es-CO')} km</span>
+        <span>${restante>0?'Faltan '+Math.round(restante).toLocaleString('es-CO')+' km':'Vencido por '+Math.round(-restante).toLocaleString('es-CO')+' km'}</span>
+        ${m.fecha?'<span>Último: '+m.fecha+'</span>':''}
+        ${m.costo?'<span>'+fmt(m.costo)+'</span>':''}
+      </div>
+      ${m.nota?'<div class="meta"><span>📝 '+m.nota+'</span></div>':''}
+      <div class="acts">
+        <button class="btn sm" onclick="openServ('${m.id}')">Hice el servicio</button>
+        <button class="btn ghost sm" onclick="openMant('${m.id}')">Editar</button>
+        <button class="btn ghost sm" onclick="delMant('${m.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('')||'<div class="empty">Sin mantenimientos configurados.</div>';
+
+  // historial
+  const HL=document.getElementById('histLista');
+  HL.innerHTML=D.hist.length?D.hist.slice(0,40).map(h=>
+    `<div class="item"><div class="l"><span class="a">${h.nombre}</span>
+      <span class="b">${h.fecha} · ${Math.round(h.km).toLocaleString('es-CO')} km${h.nota?' · '+h.nota:''}</span></div>
+      <span class="amt out">${h.costo?fmt(h.costo):'—'}</span></div>`
+  ).join(''):'<div class="empty">Cuando hagas un servicio quedará registrado aquí.</div>';
+
+  // arqueo
+  const personal=mesMovs.filter(m=>m.tipo==='gasto'&&m.cat==='Personal').reduce((s,m)=>s+m.val,0);
+  const gastoCarro=gasMes-personal;
+  document.getElementById('arqueo').innerHTML=`
+    <div class="item"><div class="l"><span class="a">Ingresos del carro</span></div><span class="amt in">${fmt(ingMes)}</span></div>
+    <div class="item"><div class="l"><span class="a">Gastos del carro</span><span class="b">gasolina, peajes, mantenimiento...</span></div><span class="amt out">−${fmt(gastoCarro).slice(1)}</span></div>
+    <div class="item"><div class="l"><span class="a">Gastos personales</span></div><span class="amt out">−${fmt(personal).slice(1)}</span></div>
+    <div class="item"><div class="l"><span class="a" style="font-weight:800">Neto del mes</span></div><span class="amt ${ingMes-gasMes>=0?'in':'out'}" style="font-size:18px">${fmt(ingMes-gasMes)}</span></div>`;
+
+  // ajustes
+  document.getElementById('setCupo').value=D.cupo;
+  document.getElementById('setAlert').value=D.alertPct;
+}
+function borrarMov(id){D.movs=D.movs.filter(m=>m.id!==id);save();}
+
+render();
+</script>
+</body>
+</html>
